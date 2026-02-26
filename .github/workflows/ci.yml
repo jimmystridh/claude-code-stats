@@ -64,7 +64,7 @@ jobs:
             artifact_name: claude-code-stats
             asset_name: claude-code-stats-linux-arm64
             use_cross: true
-          - os: macos-13
+          - os: macos-latest
             target: x86_64-apple-darwin
             artifact_name: claude-code-stats
             asset_name: claude-code-stats-macos-amd64
