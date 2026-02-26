@@ -1,0 +1,5 @@
+target/
+debug/
+claude-code-stats
+**/*.rs.bk
+*.pdb

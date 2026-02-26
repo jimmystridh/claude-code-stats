@@ -1,0 +1,33 @@
+[package]
+name = "claude-code-stats"
+version = "0.1.0"
+edition = "2024"
+authors = ["JS"]
+description = "Library and CLI for collecting Claude Code usage stats"
+license = "MIT"
+readme = "README.md"
+repository = "https://github.com/js/claude-code-stats"
+keywords = ["claude", "anthropic", "usage", "stats", "cli"]
+categories = ["command-line-utilities", "api-bindings"]
+rust-version = "1.85"
+
+[lib]
+name = "claude_code_stats"
+path = "src/lib.rs"
+
+[[bin]]
+name = "claude-code-stats"
+path = "src/main.rs"
+
+[dependencies]
+anyhow = "1.0"
+chrono = { version = "0.4", features = ["clock", "std"] }
+cookie-scoop = "0.1"
+dirs = "6"
+nix = { version = "0.29", features = ["fs", "process", "signal", "term"] }
+regex = "1"
+reqwest = { version = "0.13", features = ["blocking", "json"] }
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+tokio = { version = "1", features = ["rt"] }
+walkdir = "2"
