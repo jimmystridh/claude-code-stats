@@ -24,7 +24,7 @@ anyhow = "1.0"
 chrono = { version = "0.4", features = ["clock", "std"] }
 cookie-scoop = "0.1"
 dirs = "6"
-nix = { version = "0.29", features = ["fs", "process", "signal", "term"] }
+nix = { version = "0.31", features = ["fs", "process", "signal", "term"] }
 regex = "1"
 reqwest = { version = "0.13", features = ["blocking", "json"] }
 serde = { version = "1.0", features = ["derive"] }

@@ -38,16 +38,13 @@ impl UsageSource for CliProbeSource {
 fn run_cli_probe() -> Result<ApiResponse> {
     let pty = nix::pty::openpty(None, None).map_err(|e| anyhow!("openpty failed: {e}"))?;
 
-    let slave_fd = pty.slave.as_raw_fd();
-    let master_fd = pty.master.as_raw_fd();
-
     match unsafe { nix::unistd::fork() } {
         Ok(nix::unistd::ForkResult::Child) => {
             drop(pty.master);
             let _ = nix::unistd::setsid();
-            let _ = nix::unistd::dup2(slave_fd, 0);
-            let _ = nix::unistd::dup2(slave_fd, 1);
-            let _ = nix::unistd::dup2(slave_fd, 2);
+            let _ = nix::unistd::dup2_stdin(&pty.slave);
+            let _ = nix::unistd::dup2_stdout(&pty.slave);
+            let _ = nix::unistd::dup2_stderr(&pty.slave);
             drop(pty.slave);
 
             let err = nix::unistd::execvp(c"claude", &[c"claude", c"--allowed-tools", c""]);
@@ -57,6 +54,7 @@ fn run_cli_probe() -> Result<ApiResponse> {
         Ok(nix::unistd::ForkResult::Parent { child }) => {
             drop(pty.slave);
 
+            let master_fd = pty.master.as_fd().as_raw_fd();
             let result = interact_with_pty(master_fd);
 
             let _ = nix::sys::signal::kill(child, nix::sys::signal::Signal::SIGTERM);
@@ -76,12 +74,10 @@ fn interact_with_pty(master_fd: i32) -> Result<ApiResponse> {
     let mut sent_usage = false;
     let mut usage_output_start = 0;
 
-    // Set non-blocking via the BorrowedFd
-    let borrowed = master.as_fd();
-    let flags = nix::fcntl::fcntl(borrowed.as_raw_fd(), nix::fcntl::FcntlArg::F_GETFL)?;
+    let flags = nix::fcntl::fcntl(master.as_fd(), nix::fcntl::FcntlArg::F_GETFL)?;
     let mut oflags = nix::fcntl::OFlag::from_bits_truncate(flags);
     oflags.insert(nix::fcntl::OFlag::O_NONBLOCK);
-    nix::fcntl::fcntl(borrowed.as_raw_fd(), nix::fcntl::FcntlArg::F_SETFL(oflags))?;
+    nix::fcntl::fcntl(master.as_fd(), nix::fcntl::FcntlArg::F_SETFL(oflags))?;
 
     loop {
         if start.elapsed() > PROBE_TIMEOUT {
